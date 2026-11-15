@@ -9,6 +9,7 @@ background behind a whole cue, never one word inside it. See DECISIONS.md.
 
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -106,8 +107,15 @@ def render(captions_path: Path, out_path: Path, position="bottom"):
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
          "-s", f"{FRAME_WIDTH}x{FRAME_HEIGHT}", "-r", str(FPS), "-i", "-",
          "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le",
-         "-alpha_bits", "16", "-vendor", "apl0", str(out_path)],
+         "-alpha_bits", "16", "-vendor", "apl0",
+         # ProRes encodes every frame in full (no reusing the previous one), so a 10-minute
+         # overlay is ~18,000 full 1080x1920 frames and ffmpeg spreads that over every core.
+         # A quarter of the cores keeps the PC usable while it runs, even with OBS and
+         # Resolve open (Mike, 2026-11-15: don't max out the CPU - half still pushed the
+         # total to ~90% alongside them). Slower renders are the accepted tradeoff.
+         "-threads", str(max(2, (os.cpu_count() or 4) // 4)), str(out_path)],
         stdin=subprocess.PIPE,
+        creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0),
     )
     # Frames only change when the cue or highlighted word changes, so render each distinct
     # state once and re-send the same bytes for every frame it covers.
