@@ -110,10 +110,10 @@ def render(captions_path: Path, out_path: Path, position="bottom"):
          "-alpha_bits", "16", "-vendor", "apl0",
          # ProRes encodes every frame in full (no reusing the previous one), so a 10-minute
          # overlay is ~18,000 full 1080x1920 frames and ffmpeg spreads that over every core.
-         # A quarter of the cores keeps the PC usable while it runs, even with OBS and
-         # Resolve open (Mike, 2026-11-15: don't max out the CPU - half still pushed the
-         # total to ~90% alongside them). Slower renders are the accepted tradeoff.
-         "-threads", str(max(2, (os.cpu_count() or 4) // 4)), str(out_path)],
+         # Half the cores keeps the PC usable while it runs (Mike, 2026-11-15: keep total CPU
+         # under ~90%). A quarter was used briefly while OBS still encoded on the CPU; once
+         # OBS moved to NVENC, half leaves plenty of headroom.
+         "-threads", str(max(2, (os.cpu_count() or 4) // 2)), str(out_path)],
         stdin=subprocess.PIPE,
         creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0),
     )
