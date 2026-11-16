@@ -427,3 +427,24 @@
 - Verified: on a day 6 clip, the .txt without `--captions` matched the earlier transcript
   byte for byte, and with `--captions` the .captions.json matched byte for byte too.
 - Date: 2026-11-10
+
+## Transcript-based cutting (transcript_cut.py) - SHELVED 2026-11-16
+- Status: experimental and shelved. Mike is rethinking how he makes videos (the voiceover
+  should follow what's on screen), so he may re-record rather than cut existing talk.
+  Nothing in the pipeline calls this script; autocut.ps1 (volume-based, #06) is still live.
+- Where the test ended (first minute of the 2026-11-15 08-16-34 OBS root, files in
+  `C:\Videos\autocut-test\aggressiveness\`):
+  - Favourite overall: "11", Whisper word timings, pauses cut to 0.15s, 0.04s around words,
+    fillers removed, plus the "stretched word" trim. Kept 31.0s of 60s.
+  - But 11 can't be reproduced reliably. Whisper's word timings change between runs; the same
+    settings rerun kept 32.8s, left an "um" in and risked clipping words (the "guys" clip in
+    10). The stretched-word trim assumes the real word sits at the end of the stretch, which
+    is wrong when the "um" comes after the word.
+  - Fix tried: forced alignment (align_words.py, torchaudio MMS_FA in align-venv, CPU torch).
+    "17" (0.05s before / 0.10s after each word, 25.5s kept) was too choppy. "18" (0.08/0.25,
+    27.8s) was better and is now the default, but Mike still liked 11 more.
+  - Next step if resumed: tune the aligned version toward 11's pace (more room around words or
+    longer kept pauses, aiming for ~31s on the test minute), then a full-length day 20 test.
+- Rejected along the way (sounded worse to Mike): punctuation-based pause lengths, fades at
+  cuts, repeated-word removal, sped-up pauses (3x/6x) instead of cut pauses.
+- Date: 2026-11-16

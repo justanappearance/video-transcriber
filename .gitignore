@@ -5,3 +5,6 @@ venv/
 
 # Personal transcript output - never commit, this repo is public. See DECISIONS.md.
 transcripts/
+
+# Forced-alignment environment (PyTorch, ~1 GB) - created by setup, see CLAUDE.md.
+align-venv/
