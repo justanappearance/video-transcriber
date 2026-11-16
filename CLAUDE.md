@@ -45,6 +45,13 @@ afterward so nothing gets silently rewritten.
   Claude). Re-running `transcribe.py` on a file overwrites both, including hand fixes - back
   them up first.
 
+- `transcript_cut.py` - SHELVED experiment (2026-11-16). Cuts "um"s and shortens pauses using word
+  timings, then renders with auto-editor (`--edit none`). Nothing in the pipeline calls it. Read
+  the "Transcript-based cutting" entry in DECISIONS.md before resuming.
+- `align_words.py` - forced alignment for `transcript_cut.py`, because Whisper's word times vary
+  between runs. Runs in its own `align-venv` (CPU PyTorch + torchaudio, gitignored), called as a
+  subprocess.
+
 ## Failed approaches
 - **Vocabulary hint (faster-whisper `hotwords`), 2026-10-24 to 2026-10-25.** Passing Mike's
   corrected words to Whisper never fixed one ("hole" stayed "hole"), and any prompt restyles
