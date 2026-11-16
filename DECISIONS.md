@@ -448,3 +448,11 @@
 - Rejected along the way (sounded worse to Mike): punctuation-based pause lengths, fades at
   cuts, repeated-word removal, sped-up pauses (3x/6x) instead of cut pauses.
 - Date: 2026-11-16
+
+## `--cuts`: reuse one cut list across an OBS session's tracks
+- Decision: `transcript_cut.py <track> --cuts <root>.tcut.json` skips transcription and renders
+  with the saved cuts. The cuts come from root's mic audio, and screen 1 and webcam reuse them.
+- Why: the tracks must stay in sync in Resolve. Cutting each from its own audio would give a
+  different cut list per track. Verified 2026-11-16 on the full 2026-11-15 08-16-34 session:
+  all three came out exactly 354.671s, from 594.4s (161 cuts, 7 fillers).
+- Date: 2026-11-16

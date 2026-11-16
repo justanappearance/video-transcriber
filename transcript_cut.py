@@ -1,6 +1,7 @@
 """Transcript-based cut: removes filler words and shortens pauses, using word timestamps.
 
     python transcript_cut.py <video or audio>  [-o OUTPUT]
+    python transcript_cut.py <other track> --cuts transcripts/<stem>.tcut.json
 
 Writes <stem>_tcut<ext> next to the input (or OUTPUT), plus the cut list as
 transcripts/<stem>.tcut.json so the same cuts can be reapplied to other tracks.
@@ -133,9 +134,19 @@ def main():
     parser.add_argument("-o", "--output", type=Path)
     parser.add_argument("--pad-before", type=float, default=PAD_BEFORE, help="seconds kept before each word")
     parser.add_argument("--pad-after", type=float, default=PAD_AFTER, help="seconds kept after each word")
+    parser.add_argument("--cuts", type=Path,
+                        help="reuse a saved .tcut.json instead of transcribing - keeps an OBS "
+                             "session's screen/webcam tracks in sync with the cut root")
     args = parser.parse_args()
     src = args.input.resolve()
     out = args.output or src.with_name(f"{src.stem}_tcut{src.suffix}")
+
+    if args.cuts:
+        cuts = json.loads(args.cuts.read_text(encoding="utf-8"))["cuts"]
+        print(f"Reusing {len(cuts)} cuts from {args.cuts}")
+        render(src, out, cuts)
+        print(f"Written {out}")
+        return
 
     words, duration = transcribe_words(src)
     words = align(src, words)
