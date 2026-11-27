@@ -456,3 +456,15 @@
   different cut list per track. Verified 2026-11-16 on the full 2026-11-15 08-16-34 session:
   all three came out exactly 354.671s, from 594.4s (161 cuts, 7 fillers).
 - Date: 2026-11-16
+
+## Proofread transcripts before rendering captions (fix_captions.py) - 2026-11-27
+- Decision: after every `transcribe.py --captions` run, Claude proofreads the .txt and applies
+  fixes with `fix_captions.py` before rendering. Each fix replaces a run of words with the same
+  number of words, then the cues are rebuilt.
+- Why: Whisper mishears words ("Vagus" -> "Vegas", "call it a" -> "color to") and sometimes
+  drops capitals and punctuation for a whole stretch, which also breaks cue chunking because it
+  splits on capitals. Mike asked for these to be fixed automatically every time.
+- Rejected: Whisper hotwords/initial_prompt; free-form rewriting that changes the word count.
+- Why rejected: prompting restyles the whole transcript and never fixed the target word (see
+  "Vocabulary hint removed"). Changing the word count would mean re-timing words, and the
+  highlight box would drift from the audio.

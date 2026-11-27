@@ -45,6 +45,14 @@ afterward so nothing gets silently rewritten.
   Claude). Re-running `transcribe.py` on a file overwrites both, including hand fixes - back
   them up first.
 
+- `fix_captions.py` - the proofreading pass, run after every `--captions` transcription and
+  before `render_captions.py` (Mike, 2026-11-27: "automatically fix them... every time"). Claude
+  reads the .txt, writes the fixes as `[{"find": ..., "replace": ...}]` (same word count, so
+  each word keeps its timing), and this updates both the `.captions.json` (cues rebuilt, since
+  capitals decide cue breaks) and the `.txt`. It fixes misheard words and stretches with no
+  capitals or punctuation. Leave anything uncertain alone and mention it to Mike.
+  `python fix_captions.py "transcripts/<stem>" fixes.json`
+
 - `transcript_cut.py` - SHELVED experiment (2026-11-16). Cuts "um"s and shortens pauses using word
   timings, then renders with auto-editor (`--edit none`). Nothing in the pipeline calls it. Read
   the "Transcript-based cutting" entry in DECISIONS.md before resuming.
