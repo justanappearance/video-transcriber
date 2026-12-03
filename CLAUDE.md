@@ -69,7 +69,7 @@ afterward so nothing gets silently rewritten.
 
 ## Usage note
 As of 2026-07-31, `C:\Videos\scripts\automatic\watch-inbox.ps1` auto-calls this script the
-moment it detects and moves a "video journal" (10+ min camera video) into
+moment it detects and moves a "video journal" (5+ min camera video) into
 `C:\Videos\footage\backlog\phone\` - see that repo's README.md and the watcher script's own
 comments. So a freshly-synced journal is often already transcribed by the time Mike asks.
 When he still asks to "transcribe the most recent file" (e.g. for an older backlog file, or
