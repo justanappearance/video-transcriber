@@ -92,7 +92,21 @@ def _active_word_index(cue, t):
     return active
 
 
-def render(captions_path: Path, out_path: Path, position="bottom"):
+# Video formats with transparency. ProRes 4444 is what Resolve is known to read; it stores every
+# frame in full, which is why a 5-minute overlay takes minutes. The others are candidates for a
+# faster render (added 2026-12-16, see TODO in C:\\Videos\\scripts\\TODO.md) and are NOT yet checked
+# in Resolve - keep the default until Mike has confirmed one shows transparent there.
+CODECS = {
+    "prores": ["-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le",
+               "-alpha_bits", "16", "-vendor", "apl0"],
+    # QuickTime Animation: run-length coded, and a frame identical to the last costs ~nothing.
+    "qtrle": ["-c:v", "qtrle", "-pix_fmt", "argb"],
+    # (CineForm was tried: ffmpeg's cfhd needs a width divisible by 16, and the frame is 1080.)
+    "png": ["-c:v", "png", "-pix_fmt", "rgba"],
+}
+
+
+def render(captions_path: Path, out_path: Path, position="bottom", codec="prores"):
     cues = json.loads(captions_path.read_text(encoding="utf-8"))
     font = ImageFont.truetype(FONT_PATH, FONT_SIZE)
     center_y = CAPTION_CENTER_Y[position]
@@ -106,8 +120,7 @@ def render(captions_path: Path, out_path: Path, position="bottom"):
     ffmpeg = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
          "-s", f"{FRAME_WIDTH}x{FRAME_HEIGHT}", "-r", str(FPS), "-i", "-",
-         "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le",
-         "-alpha_bits", "16", "-vendor", "apl0",
+         *CODECS[codec],
          # ProRes encodes every frame in full (no reusing the previous one), so a 10-minute
          # overlay is ~18,000 full 1080x1920 frames and ffmpeg spreads that over every core.
          # Half the cores keeps the PC usable while it runs (Mike, 2026-11-15: keep total CPU
@@ -143,8 +156,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Render a highlighted-word caption overlay.")
     parser.add_argument("captions", type=Path, help="<stem>.captions.json from transcribe.py")
     parser.add_argument("--position", choices=CAPTION_CENTER_Y, default="bottom")
+    parser.add_argument("--codec", choices=CODECS, default="prores",
+                        help="prores is the checked-in-Resolve default; the rest are being tested")
     args = parser.parse_args()
     # Top gets its own filename so it can sit alongside a bottom overlay of the same clip.
     suffix = ".captions.mov" if args.position == "bottom" else f".captions.{args.position}.mov"
     out = args.captions.with_name(args.captions.name.replace(".captions.json", suffix))
-    print(f"Caption overlay written to {render(args.captions, out, args.position)}")
+    print(f"Caption overlay written to {render(args.captions, out, args.position, args.codec)}")
