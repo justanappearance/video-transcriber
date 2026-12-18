@@ -33,6 +33,8 @@ CAPTION_CENTER_Y = {
     "bottom": int(FRAME_HEIGHT * 0.78),
     # Below the platform UI at the top, for a second caption track above the bottom one.
     "top": int(FRAME_HEIGHT * 0.18),
+    # Dead centre of the frame (Mike, 2026-12-18, "The Way of Victory").
+    "middle": FRAME_HEIGHT // 2,
 }
 LINE_SPACING = int(FONT_SIZE * 1.25)
 
