@@ -468,3 +468,9 @@
 - Why rejected: prompting restyles the whole transcript and never fixed the target word (see
   "Vocabulary hint removed"). Changing the word count would mean re-timing words, and the
   highlight box would drift from the audio.
+
+## Caption overlays render as QuickTime Animation, not ProRes - 2026-12-18
+- Decision: render_captions.py defaults to `--codec qtrle`.
+- Why: ProRes 4444 stores every frame in full; qtrle run-length codes the mostly empty frames. On The Way of Victory (2:50) qtrle took 23 s / 56 MB, png 16 s / 125 MB, ProRes would be ~2 min. Mike dropped qtrle and png over the clip in Resolve: both transparent, look the same as before.
+- Rejected: png (works, but files ~2x qtrle for a few seconds saved); keeping ProRes; CineForm.
+- Why rejected: ProRes is slow for no visible gain; ffmpeg's CineForm encoder needs a width divisible by 16 and the frame is 1080.
