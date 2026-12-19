@@ -1,5 +1,7 @@
 # video-transcriber
 
+Last trimmed: 2026-12-19
+
 ## What it does
 A one-file CLI tool: point it at a video, get a full text transcript in
 `transcripts/` inside this repo (gitignored - see DECISIONS.md for why that's safe despite
@@ -32,18 +34,15 @@ afterward so nothing gets silently rewritten.
   (No `.srt` any more - written 2026-10-12 to 2026-10-25 for Resolve's subtitle import, then
   dropped once the overlay replaced it; older transcripts may still have one. See DECISIONS.md.)
 
-- `render_captions.py` - turns `<stem>.captions.json` (written by `transcribe.py --captions`: each caption
-  cue plus each word's own start/end) into `<stem>.captions.mov`, a
-  transparent QuickTime Animation (qtrle) overlay (ProRes 4444 until 2026-12-18; `--codec prores|png` still available) (1080x1920, 30fps, captions centered at 78% of frame height) showing the whole cue with a black
-  rounded box behind the word currently being spoken - the CapCut "highlighted word" look.
-  Drop it on a video track above the clip in Resolve, aligned to the start of the audio it
-  was transcribed from. Style knobs (font, size, colors, position) are constants at the top.
-  To fix a misheard word, edit its `"text"` in the `.captions.json` and re-render.
-  `python render_captions.py "transcripts/<stem>.captions.json"` (add `--position top` for a top-of-frame overlay, written to `<stem>.captions.top.mov`)
-
-  Fixing a word in `.captions.json` doesn't touch the `.txt` - fix that separately (or ask
-  Claude). Re-running `transcribe.py` on a file overwrites both, including hand fixes - back
-  them up first.
+- `render_captions.py` - turns `<stem>.captions.json` into a transparent overlay: the whole cue,
+  with a black rounded box behind the word being spoken (CapCut look), 1080x1920, 30 fps.
+  `python render_captions.py "transcripts/<stem>.captions.json" [--position bottom|top|middle]
+  [--codec qtrle|png|prores]`. Default qtrle (fast, small, transparent in Resolve - see
+  DECISIONS.md). Output `<stem>.captions.mov` for bottom, `<stem>.captions.<position>.mov`
+  otherwise. Style constants (font, size, colors, `CAPTION_CENTER_Y`) are at the top. Mike drops
+  it on a track above the clip in Resolve, aligned to the audio's start.
+  Editing a word in `.captions.json` doesn't touch the `.txt`; re-running `transcribe.py`
+  overwrites both, hand fixes included - back them up first.
 
 - `fix_captions.py` - the proofreading pass, run after every `--captions` transcription and
   before `render_captions.py` (Mike, 2026-11-27: "automatically fix them... every time"). Claude
@@ -52,6 +51,10 @@ afterward so nothing gets silently rewritten.
   capitals decide cue breaks) and the `.txt`. It fixes misheard words and stretches with no
   capitals or punctuation. Leave anything uncertain alone and mention it to Mike.
   `python fix_captions.py "transcripts/<stem>" fixes.json`
+  Mike's known mishears are in Claude's local memory (`feedback_proofread_captions`), not
+  here, because this repo is public.
+  Also check the last cue ends near the end of the audio: Whisper can drop the final seconds
+  (2026-12-15, "try again"); add cues by hand from the audio's loudness if so.
 
 - `transcript_cut.py` - SHELVED experiment (2026-11-16). Cuts "um"s and shortens pauses using word
   timings, then renders with auto-editor (`--edit none`). Nothing in the pipeline calls it. Read
